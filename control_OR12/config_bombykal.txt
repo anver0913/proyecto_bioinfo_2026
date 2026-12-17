@@ -1,0 +1,14 @@
+receptor = BmorOR12_limpio.pdbqt
+ligand = ligand_bombykal.pdbqt
+
+center_x = -10.6810
+center_y = 3.9396
+center_z = 10.8211
+
+size_x = 22
+size_y = 22
+size_z = 22
+
+exhaustiveness = 8 
+
+out = bombykal_out.pdbqt

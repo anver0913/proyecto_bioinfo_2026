@@ -1,0 +1,40 @@
+# Reporte de Molecular Docking: Receptor Olfativo BmorOR12 (*Bombyx mori*)
+
+## 1. ¿Qué se estudió?
+En este proyecto estudié el receptor olfativo **BmorOR12** de la polilla de la seda (*Bombyx mori*), asignado según la lista del curso, con el objetivo de caracterizar su arquitectura tridimensional y evaluar su interacción a nivel molecular frente a dos feromonas sexuales estructuralmente relacionadas: **Bombykol** y **Bombykal**. Para ello, integré un flujo de trabajo bioinformático completo que abarcó desde la predicción y validación estructural del receptor hasta el acoplamiento molecular (*molecular docking*) y la visualización de los complejos resultantes.
+
+## 2. ¿Qué hace el receptor?
+BmorOR12 es un receptor odorante (*odorant receptor*) propio de insectos cuya función principal es reconocer y detectar compuestos químicos volátiles en el ambiente, como las feromonas sexuales emitidas por la especie. A diferencia de los receptores acoplados a proteínas G (GPCRs) característicos de vertebrados, los receptores olfativos de *Bombyx mori* presentan una **topología de membrana invertida** y requieren ensamblarse en un complejo heteromérico junto al correceptor **Orco**, permitiendo así transformar la unión de la molécula odorante en una señal eléctrica o respuesta neuronal en las antenas del insecto.
+
+## 3. Metodología: ¿Qué hice y cómo lo hice?
+En una primera etapa evalué la proteína mediante modelado por homología en **SwissModel**, donde el Model 01 utilizó como molde la estructura `C4B7Y9.1.A` de AlphaFold con un **92.88%** de identidad de secuencia, un GMQE de **0.87**, un MolProbity Score de **0.66**, un Clash Score de **0.45** y un **98.21%** de residuos en regiones favorecidas del gráfico de Ramachandran; sin embargo, para el procedimiento final de docking opté por utilizar la estructura predicha directamente con **AlphaFold2 / ColabFold** (`BmorOR12.pdb`), cuyo mejor modelo (`rank_001_alphafold2_ptm_model_4_seed_000`) alcanzó un **pLDDT de 88.4** y un **pTM de 0.876**. Posteriormente, identifiqué el sitio de unión principal en **PrankWeb** y cuantifiqué sus dimensiones geométricas mediante **DoGSiteScorer** en el servidor **ProteinsPlus**. Con el fin de preparar los archivos para el cálculo, limpié la estructura del receptor (`BmorOR12_limpio.pdb`) en **PyMOL** y convertí los ligandos Bombykol y Bombykal desde formato `.sdf` a `.pdb`. Luego, en **AutoDock Tools (ADT4.2)** agregué los hidrógenos polares al receptor y preparé cada ligando añadiendo cargas de Gasteiger, fusionando los hidrógenos no polares y configurando el árbol de torsiones (`TORSDOF`), obteniendo **12 enlaces rotables** (28 hidrógenos no polares fusionados) para Bombykal y **13 enlaces rotables** (29 hidrógenos no polares fusionados) para Bombykol, guardando todo en formato `.pdbqt`. Finalmente, configuré la *Grid Box* centrada en las coordenadas del bolsillo Rank 1 de PrankWeb (`center_x = -10.6810`, `center_y = 3.9396`, `center_z = 10.8211`) con dimensiones de `22 × 22 × 22` y espaciado de `1.000 Å`, creé los archivos `config_bombykal.txt` y `config_bombykol.txt`, ejecuté **AutoDock Vina** desde la terminal de Ubuntu y exporté las imágenes de los complejos más estables en **PyMOL**.
+
+## 4. ¿Qué encontré? (Estructura y sitio de unión)
+Al analizar la estructura tridimensional de BmorOR12 confirmé que el receptor adopta la arquitectura típica de los receptores odorantes de insectos, compuesta por **7 hélices alfa transmembrana (TM1–TM7)** sin láminas beta funcionales, enlazadas por **6 loops** principales distribuidos según su topología invertida. La **sección intracelular (citoplasmática)** incluye el extremo N-terminal y tres loops intracelulares (ICL1, ICL2 e ICL3), destacando ICL3 por su papel clave en la interacción con el correceptor Orco; la **sección intermembrana (transmembrana)** reúne las siete hélices α embebidas en la bicapa lipídica, formando entre TM2, TM3, TM4, TM5 y TM6 la cavidad hidrofóbica interna del bolsillo de unión; y la **sección extramembrana (extracelular)** comprende el extremo C-terminal y tres loops extracelulares (ECL1, ECL2 y ECL3), donde ECL2 actúa como una compuerta flexible que regula la entrada del ligando desde la linfa sensilar. Sobre esta cavidad, **PrankWeb** predijo como sitio principal el **Pocket Rank 1**, ubicado en la interfaz intermembrana con apertura hacia la cara extracelular, con un **Score de 22.11**, una **probabilidad de 0.821**, una **conservación promedio de 0.271**, centro en `(-10.6810, 3.9396, 10.8211)` y compuesto por **26 residuos** (`A_68, A_69, A_72, A_75, A_79, A_123, A_126, A_127, A_130, A_131, A_134, A_135, A_138, A_183, A_186, A_187, A_190, A_191, A_194, A_295, A_298, A_299, A_302, A_305, A_306, A_309`). Por su parte, el análisis geométrico en **DoGSiteScorer** (bolsillo `P_0`) determinó un **volumen de 1151.43 Å³**, un **área superficial de 1252.94 Å²**, un **Drug Score de 0.82** y un **Simple Score de 0.66**, confirmando que se trata de una cavidad amplia y apta para alojar feromonas de cadena larga.
+
+## 5. ¿Datos? Resultados de Molecular Docking (kcal/mol)
+Los cálculos de acoplamiento molecular realizados en **AutoDock Vina** arrojaron energías libres de unión (*affinity*) favorables y notablemente cercanas para ambas feromonas en sus nueve conformaciones evaluadas. En el mejor modo de unión (modo 1), el **Bombykol** mostró una afinidad de **-5.081 kcal/mol**, resultando prácticamente idéntica pero ligeramente más estable que la del **Bombykal**, que alcanzó **-5.080 kcal/mol**. A nivel de contactos moleculares dentro del bolsillo, el complejo con **Bombykal** se estabilizó principalmente mediante los residuos `TYR299`, `SER134`, `SER131`, `ILE183` y `ASN190`, mientras que el complejo con **Bombykol** involucró un conjunto de interacciones con `TYR299`, `SER134`, `CYS135`, `LEU138`, `PHE69`, `ILE183`, `MET187` y `THR302`, compartiendo residuos clave como `TYR299`, `SER134` e `ILE183` que respaldan la capacidad del sitio Rank 1 para acomodar ambos ligandos.
+
+| Modo | Bombykal (kcal/mol) | RMSD l.b. | RMSD u.b. | Bombykol (kcal/mol) | RMSD l.b. | RMSD u.b. |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **-5.080** | 0.000 | 0.000 | **-5.081** | 0.000 | 0.000 |
+| 2 | -5.029 | 1.756 | 2.066 | -5.057 | 2.217 | 3.182 |
+| 3 | -4.977 | 7.308 | 10.920 | -4.958 | 1.822 | 3.386 |
+| 4 | -4.951 | 2.370 | 4.823 | -4.958 | 2.546 | 5.037 |
+| 5 | -4.914 | 2.729 | 5.316 | -4.945 | 2.402 | 5.314 |
+| 6 | -4.884 | 1.578 | 2.784 | -4.938 | 3.158 | 5.399 |
+| 7 | -4.831 | 1.732 | 3.952 | -4.915 | 1.747 | 2.799 |
+| 8 | -4.811 | 1.797 | 3.901 | -4.881 | 3.199 | 5.231 |
+| 9 | -4.723 | 2.272 | 5.488 | -4.807 | 2.676 | 5.210 |
+
+## 6. Visualización de los complejos (PyMOL)
+Las imágenes finales obtenidas en **PyMOL** muestran la conformación de menor energía (modo 1) para cada feromona alojada dentro de la cavidad intermembrana de BmorOR12 junto con los residuos cercanos del sitio de unión.
+
+### Complejo BmorOR12 – Bombykal (-5.080 kcal/mol)
+![Complejo BmorOR12 con Bombykal](picture_bombykal.png)
+
+### Complejo BmorOR12 – Bombykol (-5.081 kcal/mol)
+![Complejo BmorOR12 con Bombykol](picture_bombykol.png)
+
+## 7. Archivos del repositorio (`control_OR12`)
+Todos los archivos generados durante el flujo de trabajo se encuentran organizados en la carpeta `control_OR12`: los archivos iniciales del receptor y su cobertura (`BmorOR12.pdb`, `BmorOR12.txt` y `BmorOR12_coverage.png`), la estructura limpia y preparada para docking (`BmorOR12_limpio.pdb` y `BmorOR12_limpio.pdbqt`), los ligandos procesados en formato PDB y PDBQT (`ligand_bombykal.pdb`, `ligand_bombykal.pdbqt`, `ligand_bombykol.pdb` y `ligand_bombykol.pdbqt`), los archivos de configuración de la *Grid Box* para AutoDock Vina (`config_bombykal.txt` y `config_bombykol.txt`), los archivos de salida con los nueve modos de unión (`bombykal_out.pdbqt` y `bombykol_out.pdbqt`) y, finalmente, las capturas de los complejos visualizados en PyMOL (`picture_bombykal.png` y `picture_bombykol.png`).
